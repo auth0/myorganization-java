@@ -1,4 +1,13 @@
-# Changelog
+# Change Log
+
+## [2.0.1](https://github.com/auth0/myorganization-java/tree/2.0.1) (2026-12-07)
+[Full Changelog](https://github.com/auth0/myorganization-java/compare/2.0.0...2.0.1)
+
+**Added**
+- Chore(deps): Bump com.fasterxml.jackson.datatype:jackson-datatype-jdk8 from 2.22.4 to 2.23.0 [\#77](https://github.com/auth0/myorganization-java/pull/77) ([dependabot[bot]](https://github.com/apps/dependabot))
+
+**Security**
+- Bump jackson version to 2.22.4 [\#71](https://github.com/auth0/myorganization-java/pull/71) ([tanya732](https://github.com/tanya732))
 
 ## [2.0.0](https://github.com/auth0/myorganization-java/tree/2.0.0) (2026-09-17)
 [Full Changelog](https://github.com/auth0/myorganization-java/compare/1.0.0...2.0.0)
