@@ -10,10 +10,12 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonSetter;
+import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import org.jetbrains.annotations.NotNull;
 
 @JsonInclude(JsonInclude.Include.NON_ABSENT)
@@ -31,6 +33,10 @@ public final class OrgDomain {
 
     private final String verificationHost;
 
+    private final Optional<Boolean> useForOrganizationDiscovery;
+
+    private final Optional<OrgDomainIdentityProviderAssociationEnum> identityProviderAssociation;
+
     private final Map<String, Object> additionalProperties;
 
     private OrgDomain(
@@ -40,6 +46,8 @@ public final class OrgDomain {
             OrgDomainStatusEnum status,
             String verificationTxt,
             String verificationHost,
+            Optional<Boolean> useForOrganizationDiscovery,
+            Optional<OrgDomainIdentityProviderAssociationEnum> identityProviderAssociation,
             Map<String, Object> additionalProperties) {
         this.id = id;
         this.orgId = orgId;
@@ -47,6 +55,8 @@ public final class OrgDomain {
         this.status = status;
         this.verificationTxt = verificationTxt;
         this.verificationHost = verificationHost;
+        this.useForOrganizationDiscovery = useForOrganizationDiscovery;
+        this.identityProviderAssociation = identityProviderAssociation;
         this.additionalProperties = additionalProperties;
     }
 
@@ -86,6 +96,16 @@ public final class OrgDomain {
         return verificationHost;
     }
 
+    @JsonProperty("use_for_organization_discovery")
+    public Optional<Boolean> getUseForOrganizationDiscovery() {
+        return useForOrganizationDiscovery;
+    }
+
+    @JsonProperty("identity_provider_association")
+    public Optional<OrgDomainIdentityProviderAssociationEnum> getIdentityProviderAssociation() {
+        return identityProviderAssociation;
+    }
+
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
@@ -103,12 +123,22 @@ public final class OrgDomain {
                 && domain.equals(other.domain)
                 && status.equals(other.status)
                 && verificationTxt.equals(other.verificationTxt)
-                && verificationHost.equals(other.verificationHost);
+                && verificationHost.equals(other.verificationHost)
+                && useForOrganizationDiscovery.equals(other.useForOrganizationDiscovery)
+                && identityProviderAssociation.equals(other.identityProviderAssociation);
     }
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(this.id, this.orgId, this.domain, this.status, this.verificationTxt, this.verificationHost);
+        return Objects.hash(
+                this.id,
+                this.orgId,
+                this.domain,
+                this.status,
+                this.verificationTxt,
+                this.verificationHost,
+                this.useForOrganizationDiscovery,
+                this.identityProviderAssociation);
     }
 
     @java.lang.Override
@@ -158,6 +188,15 @@ public final class OrgDomain {
         _FinalStage additionalProperty(String key, Object value);
 
         _FinalStage additionalProperties(Map<String, Object> additionalProperties);
+
+        _FinalStage useForOrganizationDiscovery(Optional<Boolean> useForOrganizationDiscovery);
+
+        _FinalStage useForOrganizationDiscovery(Boolean useForOrganizationDiscovery);
+
+        _FinalStage identityProviderAssociation(
+                Optional<OrgDomainIdentityProviderAssociationEnum> identityProviderAssociation);
+
+        _FinalStage identityProviderAssociation(OrgDomainIdentityProviderAssociationEnum identityProviderAssociation);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -181,6 +220,10 @@ public final class OrgDomain {
 
         private String verificationHost;
 
+        private Optional<OrgDomainIdentityProviderAssociationEnum> identityProviderAssociation = Optional.empty();
+
+        private Optional<Boolean> useForOrganizationDiscovery = Optional.empty();
+
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
@@ -194,6 +237,8 @@ public final class OrgDomain {
             status(other.getStatus());
             verificationTxt(other.getVerificationTxt());
             verificationHost(other.getVerificationHost());
+            useForOrganizationDiscovery(other.getUseForOrganizationDiscovery());
+            identityProviderAssociation(other.getIdentityProviderAssociation());
             return this;
         }
 
@@ -227,7 +272,6 @@ public final class OrgDomain {
 
         /**
          * <p>Value used to verify the domain.</p>
-         * <p>Value used to verify the domain.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -239,7 +283,6 @@ public final class OrgDomain {
 
         /**
          * <p>Stores the full domain where the TXT record should be added.</p>
-         * <p>Stores the full domain where the TXT record should be added.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -250,8 +293,45 @@ public final class OrgDomain {
         }
 
         @java.lang.Override
+        public _FinalStage identityProviderAssociation(
+                OrgDomainIdentityProviderAssociationEnum identityProviderAssociation) {
+            this.identityProviderAssociation = Optional.ofNullable(identityProviderAssociation);
+            return this;
+        }
+
+        @java.lang.Override
+        @JsonSetter(value = "identity_provider_association", nulls = Nulls.SKIP)
+        public _FinalStage identityProviderAssociation(
+                Optional<OrgDomainIdentityProviderAssociationEnum> identityProviderAssociation) {
+            this.identityProviderAssociation = identityProviderAssociation;
+            return this;
+        }
+
+        @java.lang.Override
+        public _FinalStage useForOrganizationDiscovery(Boolean useForOrganizationDiscovery) {
+            this.useForOrganizationDiscovery = Optional.ofNullable(useForOrganizationDiscovery);
+            return this;
+        }
+
+        @java.lang.Override
+        @JsonSetter(value = "use_for_organization_discovery", nulls = Nulls.SKIP)
+        public _FinalStage useForOrganizationDiscovery(Optional<Boolean> useForOrganizationDiscovery) {
+            this.useForOrganizationDiscovery = useForOrganizationDiscovery;
+            return this;
+        }
+
+        @java.lang.Override
         public OrgDomain build() {
-            return new OrgDomain(id, orgId, domain, status, verificationTxt, verificationHost, additionalProperties);
+            return new OrgDomain(
+                    id,
+                    orgId,
+                    domain,
+                    status,
+                    verificationTxt,
+                    verificationHost,
+                    useForOrganizationDiscovery,
+                    identityProviderAssociation,
+                    additionalProperties);
         }
 
         @java.lang.Override

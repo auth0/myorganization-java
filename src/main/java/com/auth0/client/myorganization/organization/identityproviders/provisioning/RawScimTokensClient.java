@@ -10,6 +10,7 @@ import com.auth0.client.myorganization.core.MyOrganizationApiHttpResponse;
 import com.auth0.client.myorganization.core.MyOrganizationException;
 import com.auth0.client.myorganization.core.ObjectMappers;
 import com.auth0.client.myorganization.core.RequestOptions;
+import com.auth0.client.myorganization.core.RetryInterceptor;
 import com.auth0.client.myorganization.errors.BadRequestError;
 import com.auth0.client.myorganization.errors.ForbiddenError;
 import com.auth0.client.myorganization.errors.NotFoundError;
@@ -17,6 +18,7 @@ import com.auth0.client.myorganization.errors.TooManyRequestsError;
 import com.auth0.client.myorganization.errors.UnauthorizedError;
 import com.auth0.client.myorganization.organization.identityproviders.provisioning.types.CreateIdpProvisioningScimTokenRequestContent;
 import com.auth0.client.myorganization.types.ErrorResponseContent;
+import com.auth0.client.myorganization.types.IdpScimTokenBase;
 import com.auth0.client.myorganization.types.IdpScimTokenCreate;
 import com.auth0.client.myorganization.types.ListIdpProvisioningScimTokensResponseContent;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -69,6 +71,15 @@ public class RawScimTokensClient {
         if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
             client = clientOptions.httpClientWithTimeout(requestOptions);
         }
+        if (requestOptions != null && requestOptions.getMaxRetries().isPresent()) {
+            okhttpRequest = okhttpRequest
+                    .newBuilder()
+                    .tag(
+                            RetryInterceptor.MaxRetriesOverride.class,
+                            new RetryInterceptor.MaxRetriesOverride(
+                                    requestOptions.getMaxRetries().get()))
+                    .build();
+        }
         try (Response response = client.newCall(okhttpRequest).execute()) {
             ResponseBody responseBody = response.body();
             String responseBodyString = responseBody != null ? responseBody.string() : "{}";
@@ -106,6 +117,8 @@ public class RawScimTokensClient {
             Object errorBody = ObjectMappers.parseErrorBody(responseBodyString);
             throw new MyOrganizationApiException(
                     "Error with status code " + response.code(), response.code(), errorBody, response);
+        } catch (JsonProcessingException e) {
+            throw new MyOrganizationException("Failed to deserialize response: " + e.getMessage(), e);
         } catch (IOException e) {
             throw new MyOrganizationException("Network error executing HTTP request", e);
         }
@@ -169,6 +182,15 @@ public class RawScimTokensClient {
         if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
             client = clientOptions.httpClientWithTimeout(requestOptions);
         }
+        if (requestOptions != null && requestOptions.getMaxRetries().isPresent()) {
+            okhttpRequest = okhttpRequest
+                    .newBuilder()
+                    .tag(
+                            RetryInterceptor.MaxRetriesOverride.class,
+                            new RetryInterceptor.MaxRetriesOverride(
+                                    requestOptions.getMaxRetries().get()))
+                    .build();
+        }
         try (Response response = client.newCall(okhttpRequest).execute()) {
             ResponseBody responseBody = response.body();
             String responseBodyString = responseBody != null ? responseBody.string() : "{}";
@@ -204,6 +226,92 @@ public class RawScimTokensClient {
             Object errorBody = ObjectMappers.parseErrorBody(responseBodyString);
             throw new MyOrganizationApiException(
                     "Error with status code " + response.code(), response.code(), errorBody, response);
+        } catch (JsonProcessingException e) {
+            throw new MyOrganizationException("Failed to deserialize response: " + e.getMessage(), e);
+        } catch (IOException e) {
+            throw new MyOrganizationException("Network error executing HTTP request", e);
+        }
+    }
+
+    /**
+     * Retrieve the metadata of a SCIM token specified by token ID for the Provisioning Configuration of an Identity Provider specified by ID for this Organization. The token value is never returned.
+     */
+    public MyOrganizationApiHttpResponse<IdpScimTokenBase> get(String idpId, String idpScimTokenId) {
+        return get(idpId, idpScimTokenId, null);
+    }
+
+    /**
+     * Retrieve the metadata of a SCIM token specified by token ID for the Provisioning Configuration of an Identity Provider specified by ID for this Organization. The token value is never returned.
+     */
+    public MyOrganizationApiHttpResponse<IdpScimTokenBase> get(
+            String idpId, String idpScimTokenId, RequestOptions requestOptions) {
+        HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
+                .newBuilder()
+                .addPathSegments("identity-providers")
+                .addPathSegment(idpId)
+                .addPathSegments("provisioning/scim-tokens")
+                .addPathSegment(idpScimTokenId);
+        if (requestOptions != null) {
+            requestOptions.getQueryParameters().forEach((_key, _value) -> {
+                httpUrl.addQueryParameter(_key, _value);
+            });
+        }
+        Request okhttpRequest = new Request.Builder()
+                .url(httpUrl.build())
+                .method("GET", null)
+                .headers(Headers.of(clientOptions.headers(requestOptions)))
+                .addHeader("Accept", "application/json")
+                .build();
+        OkHttpClient client = clientOptions.httpClient();
+        if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
+            client = clientOptions.httpClientWithTimeout(requestOptions);
+        }
+        if (requestOptions != null && requestOptions.getMaxRetries().isPresent()) {
+            okhttpRequest = okhttpRequest
+                    .newBuilder()
+                    .tag(
+                            RetryInterceptor.MaxRetriesOverride.class,
+                            new RetryInterceptor.MaxRetriesOverride(
+                                    requestOptions.getMaxRetries().get()))
+                    .build();
+        }
+        try (Response response = client.newCall(okhttpRequest).execute()) {
+            ResponseBody responseBody = response.body();
+            String responseBodyString = responseBody != null ? responseBody.string() : "{}";
+            if (response.isSuccessful()) {
+                return new MyOrganizationApiHttpResponse<>(
+                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, IdpScimTokenBase.class), response);
+            }
+            try {
+                switch (response.code()) {
+                    case 400:
+                        throw new BadRequestError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                    case 401:
+                        throw new UnauthorizedError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponseContent.class),
+                                response);
+                    case 403:
+                        throw new ForbiddenError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponseContent.class),
+                                response);
+                    case 404:
+                        throw new NotFoundError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponseContent.class),
+                                response);
+                    case 429:
+                        throw new TooManyRequestsError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponseContent.class),
+                                response);
+                }
+            } catch (JsonProcessingException ignored) {
+                // unable to map error response, throwing generic error
+            }
+            Object errorBody = ObjectMappers.parseErrorBody(responseBodyString);
+            throw new MyOrganizationApiException(
+                    "Error with status code " + response.code(), response.code(), errorBody, response);
+        } catch (JsonProcessingException e) {
+            throw new MyOrganizationException("Failed to deserialize response: " + e.getMessage(), e);
         } catch (IOException e) {
             throw new MyOrganizationException("Network error executing HTTP request", e);
         }
@@ -242,6 +350,15 @@ public class RawScimTokensClient {
         if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
             client = clientOptions.httpClientWithTimeout(requestOptions);
         }
+        if (requestOptions != null && requestOptions.getMaxRetries().isPresent()) {
+            okhttpRequest = okhttpRequest
+                    .newBuilder()
+                    .tag(
+                            RetryInterceptor.MaxRetriesOverride.class,
+                            new RetryInterceptor.MaxRetriesOverride(
+                                    requestOptions.getMaxRetries().get()))
+                    .build();
+        }
         try (Response response = client.newCall(okhttpRequest).execute()) {
             ResponseBody responseBody = response.body();
             if (response.isSuccessful()) {
@@ -276,6 +393,8 @@ public class RawScimTokensClient {
             Object errorBody = ObjectMappers.parseErrorBody(responseBodyString);
             throw new MyOrganizationApiException(
                     "Error with status code " + response.code(), response.code(), errorBody, response);
+        } catch (JsonProcessingException e) {
+            throw new MyOrganizationException("Failed to deserialize response: " + e.getMessage(), e);
         } catch (IOException e) {
             throw new MyOrganizationException("Network error executing HTTP request", e);
         }

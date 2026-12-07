@@ -6,6 +6,8 @@ package com.auth0.client.myorganization.organization;
 import com.auth0.client.myorganization.core.ClientOptions;
 import com.auth0.client.myorganization.core.RequestOptions;
 import com.auth0.client.myorganization.core.Suppliers;
+import com.auth0.client.myorganization.organization.configuration.AsyncIdentityProviderInstructionsClient;
+import com.auth0.client.myorganization.organization.configuration.AsyncIdentityProviderProvisioningInstructionsClient;
 import com.auth0.client.myorganization.organization.configuration.AsyncIdentityProvidersClient;
 import com.auth0.client.myorganization.types.GetConfigurationResponseContent;
 import java.util.concurrent.CompletableFuture;
@@ -18,10 +20,19 @@ public class AsyncConfigurationClient {
 
     protected final Supplier<AsyncIdentityProvidersClient> identityProvidersClient;
 
+    protected final Supplier<AsyncIdentityProviderInstructionsClient> identityProviderInstructionsClient;
+
+    protected final Supplier<AsyncIdentityProviderProvisioningInstructionsClient>
+            identityProviderProvisioningInstructionsClient;
+
     public AsyncConfigurationClient(ClientOptions clientOptions) {
         this.clientOptions = clientOptions;
         this.rawClient = new AsyncRawConfigurationClient(clientOptions);
         this.identityProvidersClient = Suppliers.memoize(() -> new AsyncIdentityProvidersClient(clientOptions));
+        this.identityProviderInstructionsClient =
+                Suppliers.memoize(() -> new AsyncIdentityProviderInstructionsClient(clientOptions));
+        this.identityProviderProvisioningInstructionsClient =
+                Suppliers.memoize(() -> new AsyncIdentityProviderProvisioningInstructionsClient(clientOptions));
     }
 
     /**
@@ -32,14 +43,14 @@ public class AsyncConfigurationClient {
     }
 
     /**
-     * Retrieve the My Organization API configuration. Returns only the <code>connection_deletion_behavior</code> and <code>allowed_strategies</code>. Identifier attributes such as <code>user_attribute_profile_id</code> and <code>connection_profile_id</code> are not included. Cache this information, as it does not change frequently.
+     * Retrieve the My Organization API configuration. Returns the <code>allowed_strategies</code>, <code>connection_deletion_behavior</code>, <code>organization_deletion_behavior</code>, and (when enabled) <code>third_party_client_access</code> settings. Identifier attributes such as <code>user_attribute_profile_id</code> and <code>connection_profile_id</code> are not included. Cache this information, as it does not change frequently.
      */
     public CompletableFuture<GetConfigurationResponseContent> get() {
         return this.rawClient.get().thenApply(response -> response.body());
     }
 
     /**
-     * Retrieve the My Organization API configuration. Returns only the <code>connection_deletion_behavior</code> and <code>allowed_strategies</code>. Identifier attributes such as <code>user_attribute_profile_id</code> and <code>connection_profile_id</code> are not included. Cache this information, as it does not change frequently.
+     * Retrieve the My Organization API configuration. Returns the <code>allowed_strategies</code>, <code>connection_deletion_behavior</code>, <code>organization_deletion_behavior</code>, and (when enabled) <code>third_party_client_access</code> settings. Identifier attributes such as <code>user_attribute_profile_id</code> and <code>connection_profile_id</code> are not included. Cache this information, as it does not change frequently.
      */
     public CompletableFuture<GetConfigurationResponseContent> get(RequestOptions requestOptions) {
         return this.rawClient.get(requestOptions).thenApply(response -> response.body());
@@ -47,5 +58,13 @@ public class AsyncConfigurationClient {
 
     public AsyncIdentityProvidersClient identityProviders() {
         return this.identityProvidersClient.get();
+    }
+
+    public AsyncIdentityProviderInstructionsClient identityProviderInstructions() {
+        return this.identityProviderInstructionsClient.get();
+    }
+
+    public AsyncIdentityProviderProvisioningInstructionsClient identityProviderProvisioningInstructions() {
+        return this.identityProviderProvisioningInstructionsClient.get();
     }
 }

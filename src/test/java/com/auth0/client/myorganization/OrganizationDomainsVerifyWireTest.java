@@ -38,7 +38,7 @@ public class OrganizationDomainsVerifyWireTest {
                 new MockResponse()
                         .setResponseCode(200)
                         .setBody(
-                                "{\"id\":\"ord_aW1UHetvkBWSWdCCe8DWq7\",\"org_id\":\"org_zW1UHutvkVWSWdCC\",\"domain\":\"acme.com\",\"status\":\"pending\",\"verification_txt\":\"dove_text=asdfpiujnlewp-23849jdkfjzxcfpiawer\",\"verification_host\":\"_ss-verification.org_zW1UHutvkVWSWdCC.acme.com\"}"));
+                                "{\"id\":\"ord_aW1UHetvkBWSWdCCe8DWq7\",\"org_id\":\"org_zW1UHutvkVWSWdCC\",\"domain\":\"acme.com\",\"status\":\"pending\",\"verification_txt\":\"dove_text=asdfpiujnlewp-23849jdkfjzxcfpiawer\",\"verification_host\":\"_ss-verification.org_zW1UHutvkVWSWdCC.acme.com\",\"use_for_organization_discovery\":true,\"identity_provider_association\":\"associated\"}"));
         OrgDomain response = client.organization().domains().verify().create("domain_id");
         RecordedRequest request = server.takeRequest();
         Assertions.assertNotNull(request);
@@ -54,7 +54,9 @@ public class OrganizationDomainsVerifyWireTest {
                 + "  \"domain\": \"acme.com\",\n"
                 + "  \"status\": \"pending\",\n"
                 + "  \"verification_txt\": \"dove_text=asdfpiujnlewp-23849jdkfjzxcfpiawer\",\n"
-                + "  \"verification_host\": \"_ss-verification.org_zW1UHutvkVWSWdCC.acme.com\"\n"
+                + "  \"verification_host\": \"_ss-verification.org_zW1UHutvkVWSWdCC.acme.com\",\n"
+                + "  \"use_for_organization_discovery\": true,\n"
+                + "  \"identity_provider_association\": \"associated\"\n"
                 + "}";
         JsonNode actualResponseNode = objectMapper.readTree(actualResponseJson);
         JsonNode expectedResponseNode = objectMapper.readTree(expectedResponseBody);
@@ -103,7 +105,9 @@ public class OrganizationDomainsVerifyWireTest {
             while (iter.hasNext()) {
                 java.util.Map.Entry<String, JsonNode> entry = iter.next();
                 JsonNode actualValue = actual.get(entry.getKey());
-                if (actualValue == null || !jsonEquals(entry.getValue(), actualValue)) return false;
+                if (actualValue == null) {
+                    if (!entry.getValue().isNull()) return false;
+                } else if (!jsonEquals(entry.getValue(), actualValue)) return false;
             }
             return true;
         }

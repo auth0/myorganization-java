@@ -38,7 +38,7 @@ public class OrganizationConfigurationWireTest {
                 new MockResponse()
                         .setResponseCode(200)
                         .setBody(
-                                "{\"allowed_strategies\":[\"adfs\",\"pingfederate\"],\"connection_deletion_behavior\":\"allow\",\"third_party_client_access\":{\"default_value\":\"allow\",\"allowed_values\":[\"allow\"]}}"));
+                                "{\"allowed_strategies\":[\"adfs\",\"pingfederate\"],\"connection_deletion_behavior\":\"allow\",\"organization_deletion_behavior\":\"allow_if_empty\",\"third_party_client_access\":{\"default_value\":\"allow\",\"allowed_values\":[\"allow\"]},\"use_for_organization_discovery\":{\"default_value\":true,\"allowed_values\":[true]}}"));
         GetConfigurationResponseContent response =
                 client.organization().configuration().get();
         RecordedRequest request = server.takeRequest();
@@ -55,10 +55,17 @@ public class OrganizationConfigurationWireTest {
                 + "    \"pingfederate\"\n"
                 + "  ],\n"
                 + "  \"connection_deletion_behavior\": \"allow\",\n"
+                + "  \"organization_deletion_behavior\": \"allow_if_empty\",\n"
                 + "  \"third_party_client_access\": {\n"
                 + "    \"default_value\": \"allow\",\n"
                 + "    \"allowed_values\": [\n"
                 + "      \"allow\"\n"
+                + "    ]\n"
+                + "  },\n"
+                + "  \"use_for_organization_discovery\": {\n"
+                + "    \"default_value\": true,\n"
+                + "    \"allowed_values\": [\n"
+                + "      true\n"
                 + "    ]\n"
                 + "  }\n"
                 + "}";
@@ -109,7 +116,9 @@ public class OrganizationConfigurationWireTest {
             while (iter.hasNext()) {
                 java.util.Map.Entry<String, JsonNode> entry = iter.next();
                 JsonNode actualValue = actual.get(entry.getKey());
-                if (actualValue == null || !jsonEquals(entry.getValue(), actualValue)) return false;
+                if (actualValue == null) {
+                    if (!entry.getValue().isNull()) return false;
+                } else if (!jsonEquals(entry.getValue(), actualValue)) return false;
             }
             return true;
         }

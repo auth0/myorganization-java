@@ -5,6 +5,8 @@ package com.auth0.client.myorganization.types;
 
 import com.auth0.client.myorganization.core.OptionalNullable;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 public interface IIdentityProvidersConfigStrategyBase {
     List<IdentityProvidersConfigEnabledFeaturesEnum> getEnabledFeatures();
@@ -12,4 +14,6 @@ public interface IIdentityProvidersConfigStrategyBase {
     List<IdentityProvidersConfigProvisioningMethodsEnum> getProvisioningMethods();
 
     OptionalNullable<IdentityProvidersConfigProvisioningConfiguration> getProvisioning();
+
+    Optional<Map<String, IdentityProvidersConfigUserAttribute>> getUserAttributes();
 }

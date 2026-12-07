@@ -25,18 +25,26 @@ public final class GetConfigurationResponseContent {
 
     private final Optional<IdpConnectionDeletionBehaviorEnum> connectionDeletionBehavior;
 
+    private final Optional<OrganizationDeletionBehaviorEnum> organizationDeletionBehavior;
+
     private final Optional<OrgThirdPartyClientAccessConfig> thirdPartyClientAccess;
+
+    private final Optional<OrgUseForOrganizationDiscoveryConfig> useForOrganizationDiscovery;
 
     private final Map<String, Object> additionalProperties;
 
     private GetConfigurationResponseContent(
             Optional<List<IdpStrategyEnum>> allowedStrategies,
             Optional<IdpConnectionDeletionBehaviorEnum> connectionDeletionBehavior,
+            Optional<OrganizationDeletionBehaviorEnum> organizationDeletionBehavior,
             Optional<OrgThirdPartyClientAccessConfig> thirdPartyClientAccess,
+            Optional<OrgUseForOrganizationDiscoveryConfig> useForOrganizationDiscovery,
             Map<String, Object> additionalProperties) {
         this.allowedStrategies = allowedStrategies;
         this.connectionDeletionBehavior = connectionDeletionBehavior;
+        this.organizationDeletionBehavior = organizationDeletionBehavior;
         this.thirdPartyClientAccess = thirdPartyClientAccess;
+        this.useForOrganizationDiscovery = useForOrganizationDiscovery;
         this.additionalProperties = additionalProperties;
     }
 
@@ -53,9 +61,19 @@ public final class GetConfigurationResponseContent {
         return connectionDeletionBehavior;
     }
 
+    @JsonProperty("organization_deletion_behavior")
+    public Optional<OrganizationDeletionBehaviorEnum> getOrganizationDeletionBehavior() {
+        return organizationDeletionBehavior;
+    }
+
     @JsonProperty("third_party_client_access")
     public Optional<OrgThirdPartyClientAccessConfig> getThirdPartyClientAccess() {
         return thirdPartyClientAccess;
+    }
+
+    @JsonProperty("use_for_organization_discovery")
+    public Optional<OrgUseForOrganizationDiscoveryConfig> getUseForOrganizationDiscovery() {
+        return useForOrganizationDiscovery;
     }
 
     @java.lang.Override
@@ -72,12 +90,19 @@ public final class GetConfigurationResponseContent {
     private boolean equalTo(GetConfigurationResponseContent other) {
         return allowedStrategies.equals(other.allowedStrategies)
                 && connectionDeletionBehavior.equals(other.connectionDeletionBehavior)
-                && thirdPartyClientAccess.equals(other.thirdPartyClientAccess);
+                && organizationDeletionBehavior.equals(other.organizationDeletionBehavior)
+                && thirdPartyClientAccess.equals(other.thirdPartyClientAccess)
+                && useForOrganizationDiscovery.equals(other.useForOrganizationDiscovery);
     }
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(this.allowedStrategies, this.connectionDeletionBehavior, this.thirdPartyClientAccess);
+        return Objects.hash(
+                this.allowedStrategies,
+                this.connectionDeletionBehavior,
+                this.organizationDeletionBehavior,
+                this.thirdPartyClientAccess,
+                this.useForOrganizationDiscovery);
     }
 
     @java.lang.Override
@@ -95,7 +120,11 @@ public final class GetConfigurationResponseContent {
 
         private Optional<IdpConnectionDeletionBehaviorEnum> connectionDeletionBehavior = Optional.empty();
 
+        private Optional<OrganizationDeletionBehaviorEnum> organizationDeletionBehavior = Optional.empty();
+
         private Optional<OrgThirdPartyClientAccessConfig> thirdPartyClientAccess = Optional.empty();
+
+        private Optional<OrgUseForOrganizationDiscoveryConfig> useForOrganizationDiscovery = Optional.empty();
 
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
@@ -105,7 +134,9 @@ public final class GetConfigurationResponseContent {
         public Builder from(GetConfigurationResponseContent other) {
             allowedStrategies(other.getAllowedStrategies());
             connectionDeletionBehavior(other.getConnectionDeletionBehavior());
+            organizationDeletionBehavior(other.getOrganizationDeletionBehavior());
             thirdPartyClientAccess(other.getThirdPartyClientAccess());
+            useForOrganizationDiscovery(other.getUseForOrganizationDiscovery());
             return this;
         }
 
@@ -135,6 +166,18 @@ public final class GetConfigurationResponseContent {
             return this;
         }
 
+        @JsonSetter(value = "organization_deletion_behavior", nulls = Nulls.SKIP)
+        public Builder organizationDeletionBehavior(
+                Optional<OrganizationDeletionBehaviorEnum> organizationDeletionBehavior) {
+            this.organizationDeletionBehavior = organizationDeletionBehavior;
+            return this;
+        }
+
+        public Builder organizationDeletionBehavior(OrganizationDeletionBehaviorEnum organizationDeletionBehavior) {
+            this.organizationDeletionBehavior = Optional.ofNullable(organizationDeletionBehavior);
+            return this;
+        }
+
         @JsonSetter(value = "third_party_client_access", nulls = Nulls.SKIP)
         public Builder thirdPartyClientAccess(Optional<OrgThirdPartyClientAccessConfig> thirdPartyClientAccess) {
             this.thirdPartyClientAccess = thirdPartyClientAccess;
@@ -146,9 +189,26 @@ public final class GetConfigurationResponseContent {
             return this;
         }
 
+        @JsonSetter(value = "use_for_organization_discovery", nulls = Nulls.SKIP)
+        public Builder useForOrganizationDiscovery(
+                Optional<OrgUseForOrganizationDiscoveryConfig> useForOrganizationDiscovery) {
+            this.useForOrganizationDiscovery = useForOrganizationDiscovery;
+            return this;
+        }
+
+        public Builder useForOrganizationDiscovery(OrgUseForOrganizationDiscoveryConfig useForOrganizationDiscovery) {
+            this.useForOrganizationDiscovery = Optional.ofNullable(useForOrganizationDiscovery);
+            return this;
+        }
+
         public GetConfigurationResponseContent build() {
             return new GetConfigurationResponseContent(
-                    allowedStrategies, connectionDeletionBehavior, thirdPartyClientAccess, additionalProperties);
+                    allowedStrategies,
+                    connectionDeletionBehavior,
+                    organizationDeletionBehavior,
+                    thirdPartyClientAccess,
+                    useForOrganizationDiscovery,
+                    additionalProperties);
         }
 
         public Builder additionalProperty(String key, Object value) {

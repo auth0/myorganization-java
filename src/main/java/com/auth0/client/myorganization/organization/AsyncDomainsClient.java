@@ -11,6 +11,7 @@ import com.auth0.client.myorganization.organization.domains.AsyncIdentityProvide
 import com.auth0.client.myorganization.organization.domains.AsyncVerifyClient;
 import com.auth0.client.myorganization.organization.types.CreateOrganizationDomainRequestContent;
 import com.auth0.client.myorganization.organization.types.ListOrganizationDomainsRequestParameters;
+import com.auth0.client.myorganization.organization.types.UpdateOrganizationDomainRequestContent;
 import com.auth0.client.myorganization.types.OrgDomain;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
@@ -108,6 +109,21 @@ public class AsyncDomainsClient {
      */
     public CompletableFuture<Void> delete(String domainId, RequestOptions requestOptions) {
         return this.rawClient.delete(domainId, requestOptions).thenApply(response -> response.body());
+    }
+
+    /**
+     * Update an Auth0 Organization domain. Currently only <code>use_for_organization_discovery</code> can be updated. The value must be one of the <code>allowed_values</code> configured in the Organization Template.
+     */
+    public CompletableFuture<OrgDomain> update(String domainId, UpdateOrganizationDomainRequestContent request) {
+        return this.rawClient.update(domainId, request).thenApply(response -> response.body());
+    }
+
+    /**
+     * Update an Auth0 Organization domain. Currently only <code>use_for_organization_discovery</code> can be updated. The value must be one of the <code>allowed_values</code> configured in the Organization Template.
+     */
+    public CompletableFuture<OrgDomain> update(
+            String domainId, UpdateOrganizationDomainRequestContent request, RequestOptions requestOptions) {
+        return this.rawClient.update(domainId, request, requestOptions).thenApply(response -> response.body());
     }
 
     public AsyncVerifyClient verify() {

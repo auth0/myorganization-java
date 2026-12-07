@@ -6,6 +6,8 @@ package com.auth0.client.myorganization.organization;
 import com.auth0.client.myorganization.core.ClientOptions;
 import com.auth0.client.myorganization.core.RequestOptions;
 import com.auth0.client.myorganization.core.Suppliers;
+import com.auth0.client.myorganization.organization.configuration.IdentityProviderInstructionsClient;
+import com.auth0.client.myorganization.organization.configuration.IdentityProviderProvisioningInstructionsClient;
 import com.auth0.client.myorganization.organization.configuration.IdentityProvidersClient;
 import com.auth0.client.myorganization.types.GetConfigurationResponseContent;
 import java.util.function.Supplier;
@@ -17,10 +19,19 @@ public class ConfigurationClient {
 
     protected final Supplier<IdentityProvidersClient> identityProvidersClient;
 
+    protected final Supplier<IdentityProviderInstructionsClient> identityProviderInstructionsClient;
+
+    protected final Supplier<IdentityProviderProvisioningInstructionsClient>
+            identityProviderProvisioningInstructionsClient;
+
     public ConfigurationClient(ClientOptions clientOptions) {
         this.clientOptions = clientOptions;
         this.rawClient = new RawConfigurationClient(clientOptions);
         this.identityProvidersClient = Suppliers.memoize(() -> new IdentityProvidersClient(clientOptions));
+        this.identityProviderInstructionsClient =
+                Suppliers.memoize(() -> new IdentityProviderInstructionsClient(clientOptions));
+        this.identityProviderProvisioningInstructionsClient =
+                Suppliers.memoize(() -> new IdentityProviderProvisioningInstructionsClient(clientOptions));
     }
 
     /**
@@ -31,14 +42,14 @@ public class ConfigurationClient {
     }
 
     /**
-     * Retrieve the My Organization API configuration. Returns only the <code>connection_deletion_behavior</code> and <code>allowed_strategies</code>. Identifier attributes such as <code>user_attribute_profile_id</code> and <code>connection_profile_id</code> are not included. Cache this information, as it does not change frequently.
+     * Retrieve the My Organization API configuration. Returns the <code>allowed_strategies</code>, <code>connection_deletion_behavior</code>, <code>organization_deletion_behavior</code>, and (when enabled) <code>third_party_client_access</code> settings. Identifier attributes such as <code>user_attribute_profile_id</code> and <code>connection_profile_id</code> are not included. Cache this information, as it does not change frequently.
      */
     public GetConfigurationResponseContent get() {
         return this.rawClient.get().body();
     }
 
     /**
-     * Retrieve the My Organization API configuration. Returns only the <code>connection_deletion_behavior</code> and <code>allowed_strategies</code>. Identifier attributes such as <code>user_attribute_profile_id</code> and <code>connection_profile_id</code> are not included. Cache this information, as it does not change frequently.
+     * Retrieve the My Organization API configuration. Returns the <code>allowed_strategies</code>, <code>connection_deletion_behavior</code>, <code>organization_deletion_behavior</code>, and (when enabled) <code>third_party_client_access</code> settings. Identifier attributes such as <code>user_attribute_profile_id</code> and <code>connection_profile_id</code> are not included. Cache this information, as it does not change frequently.
      */
     public GetConfigurationResponseContent get(RequestOptions requestOptions) {
         return this.rawClient.get(requestOptions).body();
@@ -46,5 +57,13 @@ public class ConfigurationClient {
 
     public IdentityProvidersClient identityProviders() {
         return this.identityProvidersClient.get();
+    }
+
+    public IdentityProviderInstructionsClient identityProviderInstructions() {
+        return this.identityProviderInstructionsClient.get();
+    }
+
+    public IdentityProviderProvisioningInstructionsClient identityProviderProvisioningInstructions() {
+        return this.identityProviderProvisioningInstructionsClient.get();
     }
 }
