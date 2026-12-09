@@ -2,6 +2,7 @@ package com.auth0.client.myorganization;
 
 import com.auth0.client.myorganization.core.ObjectMappers;
 import com.auth0.client.myorganization.organization.identityproviders.provisioning.types.CreateIdpProvisioningScimTokenRequestContent;
+import com.auth0.client.myorganization.types.IdpScimTokenBase;
 import com.auth0.client.myorganization.types.IdpScimTokenCreate;
 import com.auth0.client.myorganization.types.ListIdpProvisioningScimTokensResponseContent;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -199,6 +200,65 @@ public class OrganizationIdentityProvidersProvisioningScimTokensWireTest {
     }
 
     @Test
+    public void testGet() throws Exception {
+        server.enqueue(
+                new MockResponse()
+                        .setResponseCode(200)
+                        .setBody(
+                                "{\"token_id\":\"tok_tuz8H9hWQ8LaCkdh\",\"scopes\":[\"scopes\"],\"created_at\":\"2025-04-11T20:11:45Z\",\"valid_until\":\"2025-04-11T20:26:45Z\"}"));
+        IdpScimTokenBase response = client.organization()
+                .identityProviders()
+                .provisioning()
+                .scimTokens()
+                .get("idp_id", "idp_scim_token_id");
+        RecordedRequest request = server.takeRequest();
+        Assertions.assertNotNull(request);
+        Assertions.assertEquals("GET", request.getMethod());
+
+        // Validate response body
+        Assertions.assertNotNull(response, "Response should not be null");
+        String actualResponseJson = objectMapper.writeValueAsString(response);
+        String expectedResponseBody = ""
+                + "{\n"
+                + "  \"token_id\": \"tok_tuz8H9hWQ8LaCkdh\",\n"
+                + "  \"scopes\": [\n"
+                + "    \"scopes\"\n"
+                + "  ],\n"
+                + "  \"created_at\": \"2025-04-11T20:11:45Z\",\n"
+                + "  \"valid_until\": \"2025-04-11T20:26:45Z\"\n"
+                + "}";
+        JsonNode actualResponseNode = objectMapper.readTree(actualResponseJson);
+        JsonNode expectedResponseNode = objectMapper.readTree(expectedResponseBody);
+        Assertions.assertTrue(
+                jsonEquals(expectedResponseNode, actualResponseNode),
+                "Response body structure does not match expected");
+        if (actualResponseNode.has("type") || actualResponseNode.has("_type") || actualResponseNode.has("kind")) {
+            String discriminator = null;
+            if (actualResponseNode.has("type"))
+                discriminator = actualResponseNode.get("type").asText();
+            else if (actualResponseNode.has("_type"))
+                discriminator = actualResponseNode.get("_type").asText();
+            else if (actualResponseNode.has("kind"))
+                discriminator = actualResponseNode.get("kind").asText();
+            Assertions.assertNotNull(discriminator, "Union type should have a discriminator field");
+            Assertions.assertFalse(discriminator.isEmpty(), "Union discriminator should not be empty");
+        }
+
+        if (!actualResponseNode.isNull()) {
+            Assertions.assertTrue(
+                    actualResponseNode.isObject() || actualResponseNode.isArray() || actualResponseNode.isValueNode(),
+                    "response should be a valid JSON value");
+        }
+
+        if (actualResponseNode.isArray()) {
+            Assertions.assertTrue(actualResponseNode.size() >= 0, "Array should have valid size");
+        }
+        if (actualResponseNode.isObject()) {
+            Assertions.assertTrue(actualResponseNode.size() >= 0, "Object should have valid field count");
+        }
+    }
+
+    @Test
     public void testDelete() throws Exception {
         server.enqueue(new MockResponse().setResponseCode(200).setBody("{}"));
         client.organization().identityProviders().provisioning().scimTokens().delete("idp_id", "idp_scim_token_id");
@@ -223,7 +283,9 @@ public class OrganizationIdentityProvidersProvisioningScimTokensWireTest {
             while (iter.hasNext()) {
                 java.util.Map.Entry<String, JsonNode> entry = iter.next();
                 JsonNode actualValue = actual.get(entry.getKey());
-                if (actualValue == null || !jsonEquals(entry.getValue(), actualValue)) return false;
+                if (actualValue == null) {
+                    if (!entry.getValue().isNull()) return false;
+                } else if (!jsonEquals(entry.getValue(), actualValue)) return false;
             }
             return true;
         }

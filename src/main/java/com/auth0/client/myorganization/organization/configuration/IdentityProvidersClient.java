@@ -25,14 +25,14 @@ public class IdentityProvidersClient {
     }
 
     /**
-     * Retrieve the <a href="https://auth0.com/docs/authenticate/enterprise-connections/connection-profile">Connection Profile</a> for this application. You should cache this information as it does not change frequently.
+     * Retrieve the <a href="https://auth0.com/docs/authenticate/enterprise-connections/connection-profile">Connection Profile</a> for this application. When a User Attribute Profile is configured, each strategy also includes <code>user_attributes</code>: the fields an administrator must configure in their identity provider for that strategy, available before an identity provider exists. You should cache this information as it does not change frequently.
      */
     public IdentityProvidersConfig get() {
         return this.rawClient.get().body();
     }
 
     /**
-     * Retrieve the <a href="https://auth0.com/docs/authenticate/enterprise-connections/connection-profile">Connection Profile</a> for this application. You should cache this information as it does not change frequently.
+     * Retrieve the <a href="https://auth0.com/docs/authenticate/enterprise-connections/connection-profile">Connection Profile</a> for this application. When a User Attribute Profile is configured, each strategy also includes <code>user_attributes</code>: the fields an administrator must configure in their identity provider for that strategy, available before an identity provider exists. You should cache this information as it does not change frequently.
      */
     public IdentityProvidersConfig get(RequestOptions requestOptions) {
         return this.rawClient.get(requestOptions).body();

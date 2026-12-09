@@ -3,7 +3,10 @@
  */
 package com.auth0.client.myorganization.organization.identityproviders.provisioning.types;
 
+import com.auth0.client.myorganization.core.NullableNonemptyFilter;
 import com.auth0.client.myorganization.core.ObjectMappers;
+import com.auth0.client.myorganization.core.OptionalNullable;
+import com.auth0.client.myorganization.types.IdentityProvidersConfigProvisioningConfigurationScimTokensScopesEnum;
 import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
@@ -13,28 +16,53 @@ import com.fasterxml.jackson.annotation.JsonSetter;
 import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import org.jetbrains.annotations.Nullable;
 
 @JsonInclude(JsonInclude.Include.NON_ABSENT)
 @JsonDeserialize(builder = CreateIdpProvisioningScimTokenRequestContent.Builder.class)
 public final class CreateIdpProvisioningScimTokenRequestContent {
-    private final Optional<Integer> tokenLifetime;
+    private final OptionalNullable<Integer> tokenLifetime;
+
+    private final Optional<List<IdentityProvidersConfigProvisioningConfigurationScimTokensScopesEnum>> scopes;
 
     private final Map<String, Object> additionalProperties;
 
     private CreateIdpProvisioningScimTokenRequestContent(
-            Optional<Integer> tokenLifetime, Map<String, Object> additionalProperties) {
+            OptionalNullable<Integer> tokenLifetime,
+            Optional<List<IdentityProvidersConfigProvisioningConfigurationScimTokensScopesEnum>> scopes,
+            Map<String, Object> additionalProperties) {
         this.tokenLifetime = tokenLifetime;
+        this.scopes = scopes;
         this.additionalProperties = additionalProperties;
     }
 
     /**
-     * @return Lifetime of the token in seconds. Do not set for non-expiring tokens.
+     * @return Lifetime of the token in seconds. If omitted, the connection profile's default expiry applies, or its maximum allowed expiry if no default is set; if neither is set, the token does not expire. Set to null for a non-expiring token; this is rejected if the connection profile sets a maximum allowed expiry.
      */
+    @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
     @JsonProperty("token_lifetime")
-    public Optional<Integer> getTokenLifetime() {
+    public OptionalNullable<Integer> getTokenLifetime() {
+        if (tokenLifetime == null) {
+            return OptionalNullable.absent();
+        }
+        return tokenLifetime;
+    }
+
+    /**
+     * @return The scopes of the token. Must be a subset of the scopes allowed by the connection profile. Defaults to all the scopes allowed by the connection profile.
+     */
+    @JsonProperty("scopes")
+    public Optional<List<IdentityProvidersConfigProvisioningConfigurationScimTokensScopesEnum>> getScopes() {
+        return scopes;
+    }
+
+    @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
+    @JsonProperty("token_lifetime")
+    private OptionalNullable<Integer> _getTokenLifetime() {
         return tokenLifetime;
     }
 
@@ -51,12 +79,12 @@ public final class CreateIdpProvisioningScimTokenRequestContent {
     }
 
     private boolean equalTo(CreateIdpProvisioningScimTokenRequestContent other) {
-        return tokenLifetime.equals(other.tokenLifetime);
+        return tokenLifetime.equals(other.tokenLifetime) && scopes.equals(other.scopes);
     }
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(this.tokenLifetime);
+        return Objects.hash(this.tokenLifetime, this.scopes);
     }
 
     @java.lang.Override
@@ -70,7 +98,10 @@ public final class CreateIdpProvisioningScimTokenRequestContent {
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static final class Builder {
-        private Optional<Integer> tokenLifetime = Optional.empty();
+        private OptionalNullable<Integer> tokenLifetime = OptionalNullable.absent();
+
+        private Optional<List<IdentityProvidersConfigProvisioningConfigurationScimTokensScopesEnum>> scopes =
+                Optional.empty();
 
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
@@ -79,25 +110,61 @@ public final class CreateIdpProvisioningScimTokenRequestContent {
 
         public Builder from(CreateIdpProvisioningScimTokenRequestContent other) {
             tokenLifetime(other.getTokenLifetime());
+            scopes(other.getScopes());
             return this;
         }
 
         /**
-         * <p>Lifetime of the token in seconds. Do not set for non-expiring tokens.</p>
+         * <p>Lifetime of the token in seconds. If omitted, the connection profile's default expiry applies, or its maximum allowed expiry if no default is set; if neither is set, the token does not expire. Set to null for a non-expiring token; this is rejected if the connection profile sets a maximum allowed expiry.</p>
          */
         @JsonSetter(value = "token_lifetime", nulls = Nulls.SKIP)
-        public Builder tokenLifetime(Optional<Integer> tokenLifetime) {
+        public Builder tokenLifetime(@Nullable OptionalNullable<Integer> tokenLifetime) {
             this.tokenLifetime = tokenLifetime;
             return this;
         }
 
         public Builder tokenLifetime(Integer tokenLifetime) {
-            this.tokenLifetime = Optional.ofNullable(tokenLifetime);
+            this.tokenLifetime = OptionalNullable.of(tokenLifetime);
+            return this;
+        }
+
+        public Builder tokenLifetime(Optional<Integer> tokenLifetime) {
+            if (tokenLifetime.isPresent()) {
+                this.tokenLifetime = OptionalNullable.of(tokenLifetime.get());
+            } else {
+                this.tokenLifetime = OptionalNullable.absent();
+            }
+            return this;
+        }
+
+        public Builder tokenLifetime(com.auth0.client.myorganization.core.Nullable<Integer> tokenLifetime) {
+            if (tokenLifetime.isNull()) {
+                this.tokenLifetime = OptionalNullable.ofNull();
+            } else if (tokenLifetime.isEmpty()) {
+                this.tokenLifetime = OptionalNullable.absent();
+            } else {
+                this.tokenLifetime = OptionalNullable.of(tokenLifetime.get());
+            }
+            return this;
+        }
+
+        /**
+         * <p>The scopes of the token. Must be a subset of the scopes allowed by the connection profile. Defaults to all the scopes allowed by the connection profile.</p>
+         */
+        @JsonSetter(value = "scopes", nulls = Nulls.SKIP)
+        public Builder scopes(
+                Optional<List<IdentityProvidersConfigProvisioningConfigurationScimTokensScopesEnum>> scopes) {
+            this.scopes = scopes;
+            return this;
+        }
+
+        public Builder scopes(List<IdentityProvidersConfigProvisioningConfigurationScimTokensScopesEnum> scopes) {
+            this.scopes = Optional.ofNullable(scopes);
             return this;
         }
 
         public CreateIdpProvisioningScimTokenRequestContent build() {
-            return new CreateIdpProvisioningScimTokenRequestContent(tokenLifetime, additionalProperties);
+            return new CreateIdpProvisioningScimTokenRequestContent(tokenLifetime, scopes, additionalProperties);
         }
 
         public Builder additionalProperty(String key, Object value) {

@@ -11,6 +11,7 @@ import com.auth0.client.myorganization.organization.domains.IdentityProvidersCli
 import com.auth0.client.myorganization.organization.domains.VerifyClient;
 import com.auth0.client.myorganization.organization.types.CreateOrganizationDomainRequestContent;
 import com.auth0.client.myorganization.organization.types.ListOrganizationDomainsRequestParameters;
+import com.auth0.client.myorganization.organization.types.UpdateOrganizationDomainRequestContent;
 import com.auth0.client.myorganization.types.OrgDomain;
 import java.util.function.Supplier;
 
@@ -106,6 +107,21 @@ public class DomainsClient {
      */
     public void delete(String domainId, RequestOptions requestOptions) {
         this.rawClient.delete(domainId, requestOptions).body();
+    }
+
+    /**
+     * Update an Auth0 Organization domain. Currently only <code>use_for_organization_discovery</code> can be updated. The value must be one of the <code>allowed_values</code> configured in the Organization Template.
+     */
+    public OrgDomain update(String domainId, UpdateOrganizationDomainRequestContent request) {
+        return this.rawClient.update(domainId, request).body();
+    }
+
+    /**
+     * Update an Auth0 Organization domain. Currently only <code>use_for_organization_discovery</code> can be updated. The value must be one of the <code>allowed_values</code> configured in the Organization Template.
+     */
+    public OrgDomain update(
+            String domainId, UpdateOrganizationDomainRequestContent request, RequestOptions requestOptions) {
+        return this.rawClient.update(domainId, request, requestOptions).body();
     }
 
     public VerifyClient verify() {

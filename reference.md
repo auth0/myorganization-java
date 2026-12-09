@@ -1,6 +1,6 @@
 # Reference
-## OrganizationDetails
-<details><summary><code>client.organizationDetails.delete()</code></summary>
+## Organization
+<details><summary><code>client.organization.delete()</code></summary>
 <dl>
 <dd>
 
@@ -27,7 +27,7 @@ Permanently delete this Organization.
 <dd>
 
 ```java
-client.organizationDetails().delete();
+client.organization().delete();
 ```
 </dd>
 </dl>
@@ -39,6 +39,7 @@ client.organizationDetails().delete();
 </dl>
 </details>
 
+## OrganizationDetails
 <details><summary><code>client.organizationDetails.get() -> OrgDetailsRead</code></summary>
 <dl>
 <dd>
@@ -113,9 +114,7 @@ client.organizationDetails().update(
         .branding(
             OrgBranding
                 .builder()
-                .logoUrl(
-                    OptionalNullable.of("https://example.com/logo.png")
-                )
+                .logoUrl("https://example.com/logo.png")
                 .colors(
                     OrgBrandingColors
                         .builder()
@@ -166,7 +165,7 @@ client.organizationDetails().update(
 <dl>
 <dd>
 
-Retrieve the My Organization API configuration. Returns only the `connection_deletion_behavior` and `allowed_strategies`. Identifier attributes such as `user_attribute_profile_id` and `connection_profile_id` are not included. Cache this information, as it does not change frequently.
+Retrieve the My Organization API configuration. Returns the `allowed_strategies`, `connection_deletion_behavior`, `organization_deletion_behavior`, and (when enabled) `third_party_client_access` settings. Identifier attributes such as `user_attribute_profile_id` and `connection_profile_id` are not included. Cache this information, as it does not change frequently.
 </dd>
 </dl>
 </dd>
@@ -224,11 +223,9 @@ Retrieve the user stores for the associated Organization.
 client.organization().userStores().list(
     ListOrganizationUserStoresRequestParameters
         .builder()
-        .isEnabled(
-            OptionalNullable.of(true)
-        )
+        .isEnabled(true)
         .memberAccessLevel(
-            Arrays.asList(Optional.of(OrganizationAccessLevelEnum.NONE))
+            Arrays.asList(OrganizationAccessLevelEnum.NONE)
         )
         .build()
 );
@@ -297,12 +294,8 @@ Retrieve a list of all pending and verified domains for this Organization.
 client.organization().domains().list(
     ListOrganizationDomainsRequestParameters
         .builder()
-        .from(
-            OptionalNullable.of("from")
-        )
-        .take(
-            OptionalNullable.of(1)
-        )
+        .from("from")
+        .take(1)
         .build()
 );
 ```
@@ -387,6 +380,14 @@ client.organization().domains().create(
 <dd>
 
 **domain:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**useForOrganizationDiscovery:** `Optional<Boolean>` 
     
 </dd>
 </dl>
@@ -506,6 +507,74 @@ client.organization().domains().delete("domain_id");
 </dl>
 </details>
 
+<details><summary><code>client.organization.domains.update(domainId, request) -> OrgDomain</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Update an Auth0 Organization domain. Currently only `use_for_organization_discovery` can be updated. The value must be one of the `allowed_values` configured in the Organization Template.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```java
+client.organization().domains().update(
+    "domain_id",
+    UpdateOrganizationDomainRequestContent
+        .builder()
+        .useForOrganizationDiscovery(true)
+        .build()
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**domainId:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**useForOrganizationDiscovery:** `Boolean` — Whether the domain is used for organization discovery. Must be one of the `allowed_values` configured in the Organization Template.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 ## Organization IdentityProviders
 <details><summary><code>client.organization.identityProviders.list() -> ListIdentityProvidersResponseContent</code></summary>
 <dl>
@@ -537,11 +606,9 @@ Retrieve the comprehensive list of identity providers and their respective confi
 client.organization().identityProviders().list(
     ListOrganizationIdentityProvidersRequestParameters
         .builder()
-        .isEnabled(
-            OptionalNullable.of(true)
-        )
+        .isEnabled(true)
         .memberAccessLevel(
-            Arrays.asList(Optional.of(OrganizationAccessLevelEnum.NONE))
+            Arrays.asList(OrganizationAccessLevelEnum.NONE)
         )
         .build()
 );
@@ -1005,21 +1072,11 @@ Retrieve a list of all members for this Organization. The `roles` field is only 
 client.organization().members().list(
     ListOrganizationMembersRequestParameters
         .builder()
-        .fields(
-            OptionalNullable.of("fields")
-        )
-        .includeFields(
-            OptionalNullable.of(true)
-        )
-        .from(
-            OptionalNullable.of("from")
-        )
-        .take(
-            OptionalNullable.of(1)
-        )
-        .includeTotals(
-            OptionalNullable.of(true)
-        )
+        .fields("fields")
+        .includeFields(true)
+        .from("from")
+        .take(1)
+        .includeTotals(true)
         .build()
 );
 ```
@@ -1111,12 +1168,8 @@ client.organization().members().get(
     "user_id",
     GetOrganizationMemberRequestParameters
         .builder()
-        .fields(
-            OptionalNullable.of("fields")
-        )
-        .includeFields(
-            OptionalNullable.of(true)
-        )
+        .fields("fields")
+        .includeFields(true)
         .build()
 );
 ```
@@ -1254,24 +1307,12 @@ Retrieve a list of all member invitations for this Organization.
 client.organization().invitations().list(
     ListMemberInvitationsRequestParameters
         .builder()
-        .fields(
-            OptionalNullable.of("fields")
-        )
-        .includeFields(
-            OptionalNullable.of(true)
-        )
-        .from(
-            OptionalNullable.of("from")
-        )
-        .take(
-            OptionalNullable.of(1)
-        )
-        .sort(
-            OptionalNullable.of("sort")
-        )
-        .includeTotals(
-            OptionalNullable.of(true)
-        )
+        .fields("fields")
+        .includeFields(true)
+        .from("from")
+        .take(1)
+        .sort("sort")
+        .includeTotals(true)
         .build()
 );
 ```
@@ -1551,12 +1592,8 @@ client.organization().invitations().get(
     "invitation_id",
     GetMemberInvitationRequestParameters
         .builder()
-        .fields(
-            OptionalNullable.of("fields")
-        )
-        .includeFields(
-            OptionalNullable.of(true)
-        )
+        .fields("fields")
+        .includeFields(true)
         .build()
 );
 ```
@@ -1632,15 +1669,9 @@ Retrieve the list of roles available for binding to members and invitations for 
 client.organization().roles().list(
     ListRolesRequestParameters
         .builder()
-        .from(
-            OptionalNullable.of("from")
-        )
-        .take(
-            OptionalNullable.of(1)
-        )
-        .name(
-            OptionalNullable.of("name")
-        )
+        .from("from")
+        .take(1)
+        .name("name")
         .build()
 );
 ```
@@ -1698,7 +1729,7 @@ client.organization().roles().list(
 <dl>
 <dd>
 
-Retrieve the [Connection Profile](https://auth0.com/docs/authenticate/enterprise-connections/connection-profile) for this application. You should cache this information as it does not change frequently.
+Retrieve the [Connection Profile](https://auth0.com/docs/authenticate/enterprise-connections/connection-profile) for this application. When a User Attribute Profile is configured, each strategy also includes `user_attributes`: the fields an administrator must configure in their identity provider for that strategy, available before an identity provider exists. You should cache this information as it does not change frequently.
 </dd>
 </dl>
 </dd>
@@ -1715,6 +1746,144 @@ Retrieve the [Connection Profile](https://auth0.com/docs/authenticate/enterprise
 ```java
 client.organization().configuration().identityProviders().get();
 ```
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## Organization Configuration IdentityProviderInstructions
+<details><summary><code>client.organization.configuration.identityProviderInstructions.get(strategy) -> GetIdentityProviderInstructionsResponseContent</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Retrieve the step-by-step instructions a client should render to guide an administrator through creating an identity provider of the given strategy. The response describes an ordered list of pages, each containing an ordered list of content items. Content items are either Markdown prose or a reference to an interactive component the client is responsible for rendering. Instructions do not depend on any existing identity provider, so you should cache this information; it does not change frequently.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```java
+client.organization().configuration().identityProviderInstructions().get(
+    IdpStrategyEnum.ADFS,
+    GetIdentityProviderInstructionsRequestParameters
+        .builder()
+        .locale(IdpInstructionsLocaleEnum.EN)
+        .build()
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**strategy:** `IdpStrategyEnum` — The identity provider strategy.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**locale:** `Optional<IdpInstructionsLocaleEnum>` — The language the instructions should be returned in. Defaults to `en`. If instructions have not yet been translated into the requested locale, `en` is returned.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## Organization Configuration IdentityProviderProvisioningInstructions
+<details><summary><code>client.organization.configuration.identityProviderProvisioningInstructions.get(strategy) -> GetIdentityProviderProvisioningInstructionsResponseContent</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Retrieve the step-by-step instructions a client should render to guide an administrator through setting up user provisioning for an identity provider of the given strategy. The response describes an ordered list of pages, each containing an ordered list of content items. Content items are either Markdown prose or a reference to an interactive component the client is responsible for rendering; components such as the SCIM endpoint URL and the bearer token are named rather than inlined, because the instructions themselves carry no organization-specific data. Instructions do not depend on any existing identity provider, so you should cache this information; it does not change frequently.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```java
+client.organization().configuration().identityProviderProvisioningInstructions().get(
+    IdpStrategyEnum.ADFS,
+    GetIdentityProviderProvisioningInstructionsRequestParameters
+        .builder()
+        .locale(IdpInstructionsLocaleEnum.EN)
+        .build()
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**strategy:** `IdpStrategyEnum` — The identity provider strategy.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**locale:** `Optional<IdpInstructionsLocaleEnum>` — The language the instructions should be returned in. Defaults to `en`. If instructions have not yet been translated into the requested locale, `en` is returned.
+    
 </dd>
 </dl>
 </dd>
@@ -2196,6 +2365,447 @@ client.organization().identityProviders().provisioning().updateAttributes(
 </dl>
 </details>
 
+## Organization IdentityProviders DirectoryProvisioning
+<details><summary><code>client.organization.identityProviders.directoryProvisioning.get(idpId) -> DirectoryProvisioningConfig</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Retrieve the Directory Provisioning Configuration for an Identity Provider specified by ID for this Organization.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```java
+client.organization().identityProviders().directoryProvisioning().get("idp_id");
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**idpId:** `String` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.organization.identityProviders.directoryProvisioning.create(idpId, request) -> CreateDirectoryProvisioningResponseContent</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Start the Google Workspace directory provisioning consent flow for an Identity Provider specified by ID for this Organization. Returns a `provisioning_ticket_url` — an Auth0-hosted ticket URL that the Organization administrator opens in a new tab, which redirects to the Google admin-consent screen to grant access. The directory synchronization configuration is not created at this point — it is created only once consent completes, which is detected by polling `POST /identity-providers/{idp_id}/directory-provisioning/verify`. Calling this endpoint again while a flow is in progress returns the existing ticket URL rather than starting a new one.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```java
+client.organization().identityProviders().directoryProvisioning().create(
+    "idp_id",
+    new HashMap<String, Object>() {{
+        put("key", "value");
+    }}
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**idpId:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `Map<String, Object>` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.organization.identityProviders.directoryProvisioning.delete(idpId)</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete the Directory Provisioning Configuration for an Identity Provider specified by ID for this Organization. Succeeds with 204 even if no Directory Provisioning Configuration exists.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```java
+client.organization().identityProviders().directoryProvisioning().delete("idp_id");
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**idpId:** `String` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.organization.identityProviders.directoryProvisioning.update(idpId, request) -> DirectoryProvisioningConfig</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Update the Directory Provisioning Configuration for an Identity Provider specified by ID for this Organization.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```java
+client.organization().identityProviders().directoryProvisioning().update(
+    "idp_id",
+    UpdateDirectoryProvisioningRequestContent
+        .builder()
+        .synchronizeAutomatically(true)
+        .build()
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**idpId:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**synchronizeAutomatically:** `Optional<Boolean>` — Enable or disable periodic automatic synchronization.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.organization.identityProviders.directoryProvisioning.verify(idpId, request) -> VerifyDirectoryProvisioningResponseContent</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Poll the status of the Google Workspace directory provisioning consent flow for an Identity Provider specified by ID for this Organization, at a minimum interval of 5000 ms. Returns `waiting` until the administrator completes consent, then `complete` once the directory synchronization configuration exists (with automatic synchronization initially disabled).
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```java
+client.organization().identityProviders().directoryProvisioning().verify(
+    "idp_id",
+    new HashMap<String, Object>() {{
+        put("key", "value");
+    }}
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**idpId:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `Map<String, Object>` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## Organization IdentityProviders Tests
+<details><summary><code>client.organization.identityProviders.tests.create(idpId, request) -> CreateIdpTestResponseContent</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Start a test of an Identity Provider specified by ID for this Organization. The test is created with status `in_progress`. Open the returned `test_url` to sign in with the Identity Provider; once sign-in completes, the status changes to `success` or `error`. If sign-in is not completed, the test remains `in_progress` until it expires. Retrieve the result by polling `GET /identity-providers/{idp_id}/tests/{test_id}`. Tests expire at `expires_at` and are then no longer available. Each call starts a new test; to retry a test (for example, if the URL expired or the tab was blocked), call this endpoint again. Only one test is kept per Identity Provider in the Organization: starting a test replaces the previous one, whose `id` and `test_url` stop working.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```java
+client.organization().identityProviders().tests().create(
+    "idp_id",
+    new HashMap<String, Object>() {{
+        put("key", "value");
+    }}
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**idpId:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `Map<String, Object>` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.organization.identityProviders.tests.get(idpId, testId) -> GetIdpTestResponseContent</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Retrieve an Identity Provider test specified by ID, as returned by `POST /identity-providers/{idp_id}/tests`. Clients should poll at an interval of approximately 5000 ms until a terminal status (`success` or `error`) is returned. Tests expire at `expires_at`; once a test expires, or is replaced because a newer test was started for the same Identity Provider, this endpoint returns `404`.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```java
+client.organization().identityProviders().tests().get("idp_id", "test_id");
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**idpId:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**testId:** `String` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 ## Organization IdentityProviders Provisioning ScimTokens
 <details><summary><code>client.organization.identityProviders.provisioning.scimTokens.list(idpId) -> ListIdpProvisioningScimTokensResponseContent</code></summary>
 <dl>
@@ -2307,7 +2917,77 @@ client.organization().identityProviders().provisioning().scimTokens().create(
 <dl>
 <dd>
 
-**tokenLifetime:** `Optional<Integer>` — Lifetime of the token in seconds. Do not set for non-expiring tokens.
+**tokenLifetime:** `Optional<Integer>` — Lifetime of the token in seconds. If omitted, the connection profile's default expiry applies, or its maximum allowed expiry if no default is set; if neither is set, the token does not expire. Set to null for a non-expiring token; this is rejected if the connection profile sets a maximum allowed expiry.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**scopes:** `Optional<List<IdentityProvidersConfigProvisioningConfigurationScimTokensScopesEnum>>` — The scopes of the token. Must be a subset of the scopes allowed by the connection profile. Defaults to all the scopes allowed by the connection profile.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.organization.identityProviders.provisioning.scimTokens.get(idpId, idpScimTokenId) -> IdpScimTokenBase</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Retrieve the metadata of a SCIM token specified by token ID for the Provisioning Configuration of an Identity Provider specified by ID for this Organization. The token value is never returned.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```java
+client.organization().identityProviders().provisioning().scimTokens().get("idp_id", "idp_scim_token_id");
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**idpId:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**idpScimTokenId:** `String` 
     
 </dd>
 </dl>
@@ -2468,12 +3148,8 @@ client.organization().members().roles().list(
     "user_id",
     ListOrgMemberRolesRequestParameters
         .builder()
-        .from(
-            OptionalNullable.of("from")
-        )
-        .take(
-            OptionalNullable.of(1)
-        )
+        .from("from")
+        .take(1)
         .build()
 );
 ```

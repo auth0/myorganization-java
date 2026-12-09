@@ -27,14 +27,18 @@ public final class IdentityProvidersConfigProvisioningConfiguration {
 
     private final OptionalNullable<IdentityProvidersConfigProvisioningConfigurationScim> scim;
 
+    private final OptionalNullable<IdentityProvidersConfigProvisioningConfigurationGoogleWorkspace> googleWorkspace;
+
     private final Map<String, Object> additionalProperties;
 
     private IdentityProvidersConfigProvisioningConfiguration(
             Optional<IdentityProvidersConfigProvisioningConfigurationOnLogin> onLogin,
             OptionalNullable<IdentityProvidersConfigProvisioningConfigurationScim> scim,
+            OptionalNullable<IdentityProvidersConfigProvisioningConfigurationGoogleWorkspace> googleWorkspace,
             Map<String, Object> additionalProperties) {
         this.onLogin = onLogin;
         this.scim = scim;
+        this.googleWorkspace = googleWorkspace;
         this.additionalProperties = additionalProperties;
     }
 
@@ -53,9 +57,24 @@ public final class IdentityProvidersConfigProvisioningConfiguration {
     }
 
     @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
+    @JsonProperty("google_workspace")
+    public OptionalNullable<IdentityProvidersConfigProvisioningConfigurationGoogleWorkspace> getGoogleWorkspace() {
+        if (googleWorkspace == null) {
+            return OptionalNullable.absent();
+        }
+        return googleWorkspace;
+    }
+
+    @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
     @JsonProperty("scim")
     private OptionalNullable<IdentityProvidersConfigProvisioningConfigurationScim> _getScim() {
         return scim;
+    }
+
+    @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
+    @JsonProperty("google_workspace")
+    private OptionalNullable<IdentityProvidersConfigProvisioningConfigurationGoogleWorkspace> _getGoogleWorkspace() {
+        return googleWorkspace;
     }
 
     @java.lang.Override
@@ -71,12 +90,14 @@ public final class IdentityProvidersConfigProvisioningConfiguration {
     }
 
     private boolean equalTo(IdentityProvidersConfigProvisioningConfiguration other) {
-        return onLogin.equals(other.onLogin) && scim.equals(other.scim);
+        return onLogin.equals(other.onLogin)
+                && scim.equals(other.scim)
+                && googleWorkspace.equals(other.googleWorkspace);
     }
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(this.onLogin, this.scim);
+        return Objects.hash(this.onLogin, this.scim, this.googleWorkspace);
     }
 
     @java.lang.Override
@@ -94,6 +115,9 @@ public final class IdentityProvidersConfigProvisioningConfiguration {
 
         private OptionalNullable<IdentityProvidersConfigProvisioningConfigurationScim> scim = OptionalNullable.absent();
 
+        private OptionalNullable<IdentityProvidersConfigProvisioningConfigurationGoogleWorkspace> googleWorkspace =
+                OptionalNullable.absent();
+
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
@@ -102,6 +126,7 @@ public final class IdentityProvidersConfigProvisioningConfiguration {
         public Builder from(IdentityProvidersConfigProvisioningConfiguration other) {
             onLogin(other.getOnLogin());
             scim(other.getScim());
+            googleWorkspace(other.getGoogleWorkspace());
             return this;
         }
 
@@ -149,8 +174,48 @@ public final class IdentityProvidersConfigProvisioningConfiguration {
             return this;
         }
 
+        @JsonSetter(value = "google_workspace", nulls = Nulls.SKIP)
+        public Builder googleWorkspace(
+                @Nullable
+                        OptionalNullable<IdentityProvidersConfigProvisioningConfigurationGoogleWorkspace>
+                                googleWorkspace) {
+            this.googleWorkspace = googleWorkspace;
+            return this;
+        }
+
+        public Builder googleWorkspace(
+                IdentityProvidersConfigProvisioningConfigurationGoogleWorkspace googleWorkspace) {
+            this.googleWorkspace = OptionalNullable.of(googleWorkspace);
+            return this;
+        }
+
+        public Builder googleWorkspace(
+                Optional<IdentityProvidersConfigProvisioningConfigurationGoogleWorkspace> googleWorkspace) {
+            if (googleWorkspace.isPresent()) {
+                this.googleWorkspace = OptionalNullable.of(googleWorkspace.get());
+            } else {
+                this.googleWorkspace = OptionalNullable.absent();
+            }
+            return this;
+        }
+
+        public Builder googleWorkspace(
+                com.auth0.client.myorganization.core.Nullable<
+                                IdentityProvidersConfigProvisioningConfigurationGoogleWorkspace>
+                        googleWorkspace) {
+            if (googleWorkspace.isNull()) {
+                this.googleWorkspace = OptionalNullable.ofNull();
+            } else if (googleWorkspace.isEmpty()) {
+                this.googleWorkspace = OptionalNullable.absent();
+            } else {
+                this.googleWorkspace = OptionalNullable.of(googleWorkspace.get());
+            }
+            return this;
+        }
+
         public IdentityProvidersConfigProvisioningConfiguration build() {
-            return new IdentityProvidersConfigProvisioningConfiguration(onLogin, scim, additionalProperties);
+            return new IdentityProvidersConfigProvisioningConfiguration(
+                    onLogin, scim, googleWorkspace, additionalProperties);
         }
 
         public Builder additionalProperty(String key, Object value) {

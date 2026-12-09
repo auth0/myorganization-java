@@ -6,8 +6,10 @@ package com.auth0.client.myorganization.organization;
 import com.auth0.client.myorganization.core.ClientOptions;
 import com.auth0.client.myorganization.core.RequestOptions;
 import com.auth0.client.myorganization.core.Suppliers;
+import com.auth0.client.myorganization.organization.identityproviders.DirectoryProvisioningClient;
 import com.auth0.client.myorganization.organization.identityproviders.DomainsClient;
 import com.auth0.client.myorganization.organization.identityproviders.ProvisioningClient;
+import com.auth0.client.myorganization.organization.identityproviders.TestsClient;
 import com.auth0.client.myorganization.organization.types.ListOrganizationIdentityProvidersRequestParameters;
 import com.auth0.client.myorganization.types.IdpKnownRequest;
 import com.auth0.client.myorganization.types.IdpKnownResponse;
@@ -26,11 +28,17 @@ public class IdentityProvidersClient {
 
     protected final Supplier<ProvisioningClient> provisioningClient;
 
+    protected final Supplier<DirectoryProvisioningClient> directoryProvisioningClient;
+
+    protected final Supplier<TestsClient> testsClient;
+
     public IdentityProvidersClient(ClientOptions clientOptions) {
         this.clientOptions = clientOptions;
         this.rawClient = new RawIdentityProvidersClient(clientOptions);
         this.domainsClient = Suppliers.memoize(() -> new DomainsClient(clientOptions));
         this.provisioningClient = Suppliers.memoize(() -> new ProvisioningClient(clientOptions));
+        this.directoryProvisioningClient = Suppliers.memoize(() -> new DirectoryProvisioningClient(clientOptions));
+        this.testsClient = Suppliers.memoize(() -> new TestsClient(clientOptions));
     }
 
     /**
@@ -159,5 +167,13 @@ public class IdentityProvidersClient {
 
     public ProvisioningClient provisioning() {
         return this.provisioningClient.get();
+    }
+
+    public DirectoryProvisioningClient directoryProvisioning() {
+        return this.directoryProvisioningClient.get();
+    }
+
+    public TestsClient tests() {
+        return this.testsClient.get();
     }
 }

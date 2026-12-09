@@ -6,8 +6,10 @@ package com.auth0.client.myorganization.organization;
 import com.auth0.client.myorganization.core.ClientOptions;
 import com.auth0.client.myorganization.core.RequestOptions;
 import com.auth0.client.myorganization.core.Suppliers;
+import com.auth0.client.myorganization.organization.identityproviders.AsyncDirectoryProvisioningClient;
 import com.auth0.client.myorganization.organization.identityproviders.AsyncDomainsClient;
 import com.auth0.client.myorganization.organization.identityproviders.AsyncProvisioningClient;
+import com.auth0.client.myorganization.organization.identityproviders.AsyncTestsClient;
 import com.auth0.client.myorganization.organization.types.ListOrganizationIdentityProvidersRequestParameters;
 import com.auth0.client.myorganization.types.IdpKnownRequest;
 import com.auth0.client.myorganization.types.IdpKnownResponse;
@@ -27,11 +29,17 @@ public class AsyncIdentityProvidersClient {
 
     protected final Supplier<AsyncProvisioningClient> provisioningClient;
 
+    protected final Supplier<AsyncDirectoryProvisioningClient> directoryProvisioningClient;
+
+    protected final Supplier<AsyncTestsClient> testsClient;
+
     public AsyncIdentityProvidersClient(ClientOptions clientOptions) {
         this.clientOptions = clientOptions;
         this.rawClient = new AsyncRawIdentityProvidersClient(clientOptions);
         this.domainsClient = Suppliers.memoize(() -> new AsyncDomainsClient(clientOptions));
         this.provisioningClient = Suppliers.memoize(() -> new AsyncProvisioningClient(clientOptions));
+        this.directoryProvisioningClient = Suppliers.memoize(() -> new AsyncDirectoryProvisioningClient(clientOptions));
+        this.testsClient = Suppliers.memoize(() -> new AsyncTestsClient(clientOptions));
     }
 
     /**
@@ -163,5 +171,13 @@ public class AsyncIdentityProvidersClient {
 
     public AsyncProvisioningClient provisioning() {
         return this.provisioningClient.get();
+    }
+
+    public AsyncDirectoryProvisioningClient directoryProvisioning() {
+        return this.directoryProvisioningClient.get();
+    }
+
+    public AsyncTestsClient tests() {
+        return this.testsClient.get();
     }
 }

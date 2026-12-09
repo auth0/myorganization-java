@@ -6,6 +6,7 @@ package com.auth0.client.myorganization.organization.identityproviders.provision
 import com.auth0.client.myorganization.core.ClientOptions;
 import com.auth0.client.myorganization.core.RequestOptions;
 import com.auth0.client.myorganization.organization.identityproviders.provisioning.types.CreateIdpProvisioningScimTokenRequestContent;
+import com.auth0.client.myorganization.types.IdpScimTokenBase;
 import com.auth0.client.myorganization.types.IdpScimTokenCreate;
 import com.auth0.client.myorganization.types.ListIdpProvisioningScimTokensResponseContent;
 
@@ -67,6 +68,20 @@ public class ScimTokensClient {
     public IdpScimTokenCreate create(
             String idpId, CreateIdpProvisioningScimTokenRequestContent request, RequestOptions requestOptions) {
         return this.rawClient.create(idpId, request, requestOptions).body();
+    }
+
+    /**
+     * Retrieve the metadata of a SCIM token specified by token ID for the Provisioning Configuration of an Identity Provider specified by ID for this Organization. The token value is never returned.
+     */
+    public IdpScimTokenBase get(String idpId, String idpScimTokenId) {
+        return this.rawClient.get(idpId, idpScimTokenId).body();
+    }
+
+    /**
+     * Retrieve the metadata of a SCIM token specified by token ID for the Provisioning Configuration of an Identity Provider specified by ID for this Organization. The token value is never returned.
+     */
+    public IdpScimTokenBase get(String idpId, String idpScimTokenId, RequestOptions requestOptions) {
+        return this.rawClient.get(idpId, idpScimTokenId, requestOptions).body();
     }
 
     /**

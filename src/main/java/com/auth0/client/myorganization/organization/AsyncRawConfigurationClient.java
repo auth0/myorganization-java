@@ -9,6 +9,7 @@ import com.auth0.client.myorganization.core.MyOrganizationApiHttpResponse;
 import com.auth0.client.myorganization.core.MyOrganizationException;
 import com.auth0.client.myorganization.core.ObjectMappers;
 import com.auth0.client.myorganization.core.RequestOptions;
+import com.auth0.client.myorganization.core.RetryInterceptor;
 import com.auth0.client.myorganization.errors.ForbiddenError;
 import com.auth0.client.myorganization.errors.NotFoundError;
 import com.auth0.client.myorganization.errors.TooManyRequestsError;
@@ -36,14 +37,14 @@ public class AsyncRawConfigurationClient {
     }
 
     /**
-     * Retrieve the My Organization API configuration. Returns only the <code>connection_deletion_behavior</code> and <code>allowed_strategies</code>. Identifier attributes such as <code>user_attribute_profile_id</code> and <code>connection_profile_id</code> are not included. Cache this information, as it does not change frequently.
+     * Retrieve the My Organization API configuration. Returns the <code>allowed_strategies</code>, <code>connection_deletion_behavior</code>, <code>organization_deletion_behavior</code>, and (when enabled) <code>third_party_client_access</code> settings. Identifier attributes such as <code>user_attribute_profile_id</code> and <code>connection_profile_id</code> are not included. Cache this information, as it does not change frequently.
      */
     public CompletableFuture<MyOrganizationApiHttpResponse<GetConfigurationResponseContent>> get() {
         return get(null);
     }
 
     /**
-     * Retrieve the My Organization API configuration. Returns only the <code>connection_deletion_behavior</code> and <code>allowed_strategies</code>. Identifier attributes such as <code>user_attribute_profile_id</code> and <code>connection_profile_id</code> are not included. Cache this information, as it does not change frequently.
+     * Retrieve the My Organization API configuration. Returns the <code>allowed_strategies</code>, <code>connection_deletion_behavior</code>, <code>organization_deletion_behavior</code>, and (when enabled) <code>third_party_client_access</code> settings. Identifier attributes such as <code>user_attribute_profile_id</code> and <code>connection_profile_id</code> are not included. Cache this information, as it does not change frequently.
      */
     public CompletableFuture<MyOrganizationApiHttpResponse<GetConfigurationResponseContent>> get(
             RequestOptions requestOptions) {
@@ -64,6 +65,15 @@ public class AsyncRawConfigurationClient {
         OkHttpClient client = clientOptions.httpClient();
         if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
             client = clientOptions.httpClientWithTimeout(requestOptions);
+        }
+        if (requestOptions != null && requestOptions.getMaxRetries().isPresent()) {
+            okhttpRequest = okhttpRequest
+                    .newBuilder()
+                    .tag(
+                            RetryInterceptor.MaxRetriesOverride.class,
+                            new RetryInterceptor.MaxRetriesOverride(
+                                    requestOptions.getMaxRetries().get()))
+                    .build();
         }
         CompletableFuture<MyOrganizationApiHttpResponse<GetConfigurationResponseContent>> future =
                 new CompletableFuture<>();
@@ -113,6 +123,9 @@ public class AsyncRawConfigurationClient {
                     future.completeExceptionally(new MyOrganizationApiException(
                             "Error with status code " + response.code(), response.code(), errorBody, response));
                     return;
+                } catch (JsonProcessingException e) {
+                    future.completeExceptionally(
+                            new MyOrganizationException("Failed to deserialize response: " + e.getMessage(), e));
                 } catch (IOException e) {
                     future.completeExceptionally(
                             new MyOrganizationException("Network error executing HTTP request", e));

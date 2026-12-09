@@ -5,28 +5,37 @@ package com.auth0.client.myorganization;
 
 import com.auth0.client.myorganization.core.ClientOptions;
 import com.auth0.client.myorganization.core.Suppliers;
-import com.auth0.client.myorganization.organization.OrganizationClient;
 import java.util.function.Supplier;
 
-public class MyOrganizationApi {
+public class MyOrganizationApi implements AutoCloseable {
     protected final ClientOptions clientOptions;
-
-    protected final Supplier<OrganizationDetailsClient> organizationDetailsClient;
 
     protected final Supplier<OrganizationClient> organizationClient;
 
+    protected final Supplier<OrganizationDetailsClient> organizationDetailsClient;
+
     public MyOrganizationApi(ClientOptions clientOptions) {
         this.clientOptions = clientOptions;
-        this.organizationDetailsClient = Suppliers.memoize(() -> new OrganizationDetailsClient(clientOptions));
         this.organizationClient = Suppliers.memoize(() -> new OrganizationClient(clientOptions));
+        this.organizationDetailsClient = Suppliers.memoize(() -> new OrganizationDetailsClient(clientOptions));
+    }
+
+    public OrganizationClient organization() {
+        return this.organizationClient.get();
     }
 
     public OrganizationDetailsClient organizationDetails() {
         return this.organizationDetailsClient.get();
     }
 
-    public OrganizationClient organization() {
-        return this.organizationClient.get();
+    /**
+     * Releases resources owned by this client: any WebSocket clients still connected through
+     * it are disconnected first, then the SDK-owned HTTP client is shut down. See
+     * {@code ClientOptions.close()} for what is and is not released.
+     */
+    @Override
+    public void close() {
+        this.clientOptions.close();
     }
 
     public static MyOrganizationApiBuilder builder() {

@@ -23,14 +23,18 @@ public final class IdentityProvidersConfig {
 
     private final IdentityProvidersConfigStrategyOverride strategies;
 
+    private final IdentityProvidersConfigDomainAliases domainAliasesConfig;
+
     private final Map<String, Object> additionalProperties;
 
     private IdentityProvidersConfig(
             IdentityProvidersConfigOrganization organization,
             IdentityProvidersConfigStrategyOverride strategies,
+            IdentityProvidersConfigDomainAliases domainAliasesConfig,
             Map<String, Object> additionalProperties) {
         this.organization = organization;
         this.strategies = strategies;
+        this.domainAliasesConfig = domainAliasesConfig;
         this.additionalProperties = additionalProperties;
     }
 
@@ -42,6 +46,11 @@ public final class IdentityProvidersConfig {
     @JsonProperty("strategies")
     public IdentityProvidersConfigStrategyOverride getStrategies() {
         return strategies;
+    }
+
+    @JsonProperty("domain_aliases_config")
+    public IdentityProvidersConfigDomainAliases getDomainAliasesConfig() {
+        return domainAliasesConfig;
     }
 
     @java.lang.Override
@@ -56,12 +65,14 @@ public final class IdentityProvidersConfig {
     }
 
     private boolean equalTo(IdentityProvidersConfig other) {
-        return organization.equals(other.organization) && strategies.equals(other.strategies);
+        return organization.equals(other.organization)
+                && strategies.equals(other.strategies)
+                && domainAliasesConfig.equals(other.domainAliasesConfig);
     }
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(this.organization, this.strategies);
+        return Objects.hash(this.organization, this.strategies, this.domainAliasesConfig);
     }
 
     @java.lang.Override
@@ -80,7 +91,11 @@ public final class IdentityProvidersConfig {
     }
 
     public interface StrategiesStage {
-        _FinalStage strategies(@NotNull IdentityProvidersConfigStrategyOverride strategies);
+        DomainAliasesConfigStage strategies(@NotNull IdentityProvidersConfigStrategyOverride strategies);
+    }
+
+    public interface DomainAliasesConfigStage {
+        _FinalStage domainAliasesConfig(@NotNull IdentityProvidersConfigDomainAliases domainAliasesConfig);
     }
 
     public interface _FinalStage {
@@ -92,10 +107,13 @@ public final class IdentityProvidersConfig {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public static final class Builder implements OrganizationStage, StrategiesStage, _FinalStage {
+    public static final class Builder
+            implements OrganizationStage, StrategiesStage, DomainAliasesConfigStage, _FinalStage {
         private IdentityProvidersConfigOrganization organization;
 
         private IdentityProvidersConfigStrategyOverride strategies;
+
+        private IdentityProvidersConfigDomainAliases domainAliasesConfig;
 
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
@@ -106,6 +124,7 @@ public final class IdentityProvidersConfig {
         public Builder from(IdentityProvidersConfig other) {
             organization(other.getOrganization());
             strategies(other.getStrategies());
+            domainAliasesConfig(other.getDomainAliasesConfig());
             return this;
         }
 
@@ -118,14 +137,22 @@ public final class IdentityProvidersConfig {
 
         @java.lang.Override
         @JsonSetter("strategies")
-        public _FinalStage strategies(@NotNull IdentityProvidersConfigStrategyOverride strategies) {
+        public DomainAliasesConfigStage strategies(@NotNull IdentityProvidersConfigStrategyOverride strategies) {
             this.strategies = Objects.requireNonNull(strategies, "strategies must not be null");
             return this;
         }
 
         @java.lang.Override
+        @JsonSetter("domain_aliases_config")
+        public _FinalStage domainAliasesConfig(@NotNull IdentityProvidersConfigDomainAliases domainAliasesConfig) {
+            this.domainAliasesConfig =
+                    Objects.requireNonNull(domainAliasesConfig, "domainAliasesConfig must not be null");
+            return this;
+        }
+
+        @java.lang.Override
         public IdentityProvidersConfig build() {
-            return new IdentityProvidersConfig(organization, strategies, additionalProperties);
+            return new IdentityProvidersConfig(organization, strategies, domainAliasesConfig, additionalProperties);
         }
 
         @java.lang.Override

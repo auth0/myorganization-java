@@ -10,10 +10,12 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonSetter;
+import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import org.jetbrains.annotations.NotNull;
 
 @JsonInclude(JsonInclude.Include.NON_ABSENT)
@@ -21,16 +23,25 @@ import org.jetbrains.annotations.NotNull;
 public final class CreateOrganizationDomainRequestContent {
     private final String domain;
 
+    private final Optional<Boolean> useForOrganizationDiscovery;
+
     private final Map<String, Object> additionalProperties;
 
-    private CreateOrganizationDomainRequestContent(String domain, Map<String, Object> additionalProperties) {
+    private CreateOrganizationDomainRequestContent(
+            String domain, Optional<Boolean> useForOrganizationDiscovery, Map<String, Object> additionalProperties) {
         this.domain = domain;
+        this.useForOrganizationDiscovery = useForOrganizationDiscovery;
         this.additionalProperties = additionalProperties;
     }
 
     @JsonProperty("domain")
     public String getDomain() {
         return domain;
+    }
+
+    @JsonProperty("use_for_organization_discovery")
+    public Optional<Boolean> getUseForOrganizationDiscovery() {
+        return useForOrganizationDiscovery;
     }
 
     @java.lang.Override
@@ -46,12 +57,12 @@ public final class CreateOrganizationDomainRequestContent {
     }
 
     private boolean equalTo(CreateOrganizationDomainRequestContent other) {
-        return domain.equals(other.domain);
+        return domain.equals(other.domain) && useForOrganizationDiscovery.equals(other.useForOrganizationDiscovery);
     }
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(this.domain);
+        return Objects.hash(this.domain, this.useForOrganizationDiscovery);
     }
 
     @java.lang.Override
@@ -75,11 +86,17 @@ public final class CreateOrganizationDomainRequestContent {
         _FinalStage additionalProperty(String key, Object value);
 
         _FinalStage additionalProperties(Map<String, Object> additionalProperties);
+
+        _FinalStage useForOrganizationDiscovery(Optional<Boolean> useForOrganizationDiscovery);
+
+        _FinalStage useForOrganizationDiscovery(Boolean useForOrganizationDiscovery);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static final class Builder implements DomainStage, _FinalStage {
         private String domain;
+
+        private Optional<Boolean> useForOrganizationDiscovery = Optional.empty();
 
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
@@ -89,6 +106,7 @@ public final class CreateOrganizationDomainRequestContent {
         @java.lang.Override
         public Builder from(CreateOrganizationDomainRequestContent other) {
             domain(other.getDomain());
+            useForOrganizationDiscovery(other.getUseForOrganizationDiscovery());
             return this;
         }
 
@@ -100,8 +118,22 @@ public final class CreateOrganizationDomainRequestContent {
         }
 
         @java.lang.Override
+        public _FinalStage useForOrganizationDiscovery(Boolean useForOrganizationDiscovery) {
+            this.useForOrganizationDiscovery = Optional.ofNullable(useForOrganizationDiscovery);
+            return this;
+        }
+
+        @java.lang.Override
+        @JsonSetter(value = "use_for_organization_discovery", nulls = Nulls.SKIP)
+        public _FinalStage useForOrganizationDiscovery(Optional<Boolean> useForOrganizationDiscovery) {
+            this.useForOrganizationDiscovery = useForOrganizationDiscovery;
+            return this;
+        }
+
+        @java.lang.Override
         public CreateOrganizationDomainRequestContent build() {
-            return new CreateOrganizationDomainRequestContent(domain, additionalProperties);
+            return new CreateOrganizationDomainRequestContent(
+                    domain, useForOrganizationDiscovery, additionalProperties);
         }
 
         @java.lang.Override

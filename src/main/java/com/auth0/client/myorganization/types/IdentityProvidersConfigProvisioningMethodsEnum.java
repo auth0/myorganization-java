@@ -10,6 +10,9 @@ public final class IdentityProvidersConfigProvisioningMethodsEnum {
     public static final IdentityProvidersConfigProvisioningMethodsEnum SCIM =
             new IdentityProvidersConfigProvisioningMethodsEnum(Value.SCIM, "scim");
 
+    public static final IdentityProvidersConfigProvisioningMethodsEnum GOOGLE_WORKSPACE =
+            new IdentityProvidersConfigProvisioningMethodsEnum(Value.GOOGLE_WORKSPACE, "google_workspace");
+
     private final Value value;
 
     private final String string;
@@ -45,6 +48,8 @@ public final class IdentityProvidersConfigProvisioningMethodsEnum {
         switch (value) {
             case SCIM:
                 return visitor.visitScim();
+            case GOOGLE_WORKSPACE:
+                return visitor.visitGoogleWorkspace();
             case UNKNOWN:
             default:
                 return visitor.visitUnknown(string);
@@ -56,6 +61,8 @@ public final class IdentityProvidersConfigProvisioningMethodsEnum {
         switch (value) {
             case "scim":
                 return SCIM;
+            case "google_workspace":
+                return GOOGLE_WORKSPACE;
             default:
                 return new IdentityProvidersConfigProvisioningMethodsEnum(Value.UNKNOWN, value);
         }
@@ -64,11 +71,15 @@ public final class IdentityProvidersConfigProvisioningMethodsEnum {
     public enum Value {
         SCIM,
 
+        GOOGLE_WORKSPACE,
+
         UNKNOWN
     }
 
     public interface Visitor<T> {
         T visitScim();
+
+        T visitGoogleWorkspace();
 
         T visitUnknown(String unknownType);
     }

@@ -31,16 +31,20 @@ public final class IdentityProvidersConfigStrategyBase implements IIdentityProvi
 
     private final OptionalNullable<IdentityProvidersConfigProvisioningConfiguration> provisioning;
 
+    private final Optional<Map<String, IdentityProvidersConfigUserAttribute>> userAttributes;
+
     private final Map<String, Object> additionalProperties;
 
     private IdentityProvidersConfigStrategyBase(
             List<IdentityProvidersConfigEnabledFeaturesEnum> enabledFeatures,
             List<IdentityProvidersConfigProvisioningMethodsEnum> provisioningMethods,
             OptionalNullable<IdentityProvidersConfigProvisioningConfiguration> provisioning,
+            Optional<Map<String, IdentityProvidersConfigUserAttribute>> userAttributes,
             Map<String, Object> additionalProperties) {
         this.enabledFeatures = enabledFeatures;
         this.provisioningMethods = provisioningMethods;
         this.provisioning = provisioning;
+        this.userAttributes = userAttributes;
         this.additionalProperties = additionalProperties;
     }
 
@@ -69,6 +73,12 @@ public final class IdentityProvidersConfigStrategyBase implements IIdentityProvi
         return provisioning;
     }
 
+    @JsonProperty("user_attributes")
+    @java.lang.Override
+    public Optional<Map<String, IdentityProvidersConfigUserAttribute>> getUserAttributes() {
+        return userAttributes;
+    }
+
     @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
     @JsonProperty("provisioning")
     private OptionalNullable<IdentityProvidersConfigProvisioningConfiguration> _getProvisioning() {
@@ -90,12 +100,13 @@ public final class IdentityProvidersConfigStrategyBase implements IIdentityProvi
     private boolean equalTo(IdentityProvidersConfigStrategyBase other) {
         return enabledFeatures.equals(other.enabledFeatures)
                 && provisioningMethods.equals(other.provisioningMethods)
-                && provisioning.equals(other.provisioning);
+                && provisioning.equals(other.provisioning)
+                && userAttributes.equals(other.userAttributes);
     }
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(this.enabledFeatures, this.provisioningMethods, this.provisioning);
+        return Objects.hash(this.enabledFeatures, this.provisioningMethods, this.provisioning, this.userAttributes);
     }
 
     @java.lang.Override
@@ -116,6 +127,8 @@ public final class IdentityProvidersConfigStrategyBase implements IIdentityProvi
         private OptionalNullable<IdentityProvidersConfigProvisioningConfiguration> provisioning =
                 OptionalNullable.absent();
 
+        private Optional<Map<String, IdentityProvidersConfigUserAttribute>> userAttributes = Optional.empty();
+
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
@@ -125,6 +138,7 @@ public final class IdentityProvidersConfigStrategyBase implements IIdentityProvi
             enabledFeatures(other.getEnabledFeatures());
             provisioningMethods(other.getProvisioningMethods());
             provisioning(other.getProvisioning());
+            userAttributes(other.getUserAttributes());
             return this;
         }
 
@@ -208,9 +222,20 @@ public final class IdentityProvidersConfigStrategyBase implements IIdentityProvi
             return this;
         }
 
+        @JsonSetter(value = "user_attributes", nulls = Nulls.SKIP)
+        public Builder userAttributes(Optional<Map<String, IdentityProvidersConfigUserAttribute>> userAttributes) {
+            this.userAttributes = userAttributes;
+            return this;
+        }
+
+        public Builder userAttributes(Map<String, IdentityProvidersConfigUserAttribute> userAttributes) {
+            this.userAttributes = Optional.ofNullable(userAttributes);
+            return this;
+        }
+
         public IdentityProvidersConfigStrategyBase build() {
             return new IdentityProvidersConfigStrategyBase(
-                    enabledFeatures, provisioningMethods, provisioning, additionalProperties);
+                    enabledFeatures, provisioningMethods, provisioning, userAttributes, additionalProperties);
         }
 
         public Builder additionalProperty(String key, Object value) {
