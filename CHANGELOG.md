@@ -1,5 +1,28 @@
 # Change Log
 
+## [2.1.0](https://github.com/auth0/myorganization-java/tree/2.1.0) (2026-12-09)
+[Full Changelog](https://github.com/auth0/myorganization-java/compare/2.0.1...2.1.0)
+
+**Added**
+- feat!: move organizationDetails().delete() to organization().delete(), drop read-only IdP request fields [\#79](https://github.com/auth0/myorganization-java/pull/79) ([fern-api[bot]](https://github.com/apps/fern-api))
+    - Directory Provisioning: `organization().identityProviders().directoryProvisioning()`
+    - IdP Connection Tests: `organization().identityProviders().tests()`
+    - IdP Setup Instructions: `organization().configuration().identityProviderInstructions()` and `identityProviderProvisioningInstructions()`
+    - Domains: `useForOrganizationDiscovery` on create, new `organization().domains().update()`, and `identityProviderAssociation` on `OrgDomain`
+    - SCIM Tokens: `scopes` on `CreateIdpProvisioningScimTokenRequestContent`
+    - Configuration: `organizationDeletionBehavior` and `useForOrganizationDiscovery` on `GetConfigurationResponseContent`
+    - IdP Configs: `userAttributes` on OIDC, Okta, and SAML strategy configs
+    - Retries: configurable `initialRetryDelayMillis`, `maxRetryDelayMillis`, and `retryJitterFactor` on the client, plus per-request `maxRetries` in `RequestOptions`
+    - Gzip response decompression
+    - `MyOrganizationApi` now implements `AutoCloseable`
+
+**Breaking changes**
+- feat!: move organizationDetails().delete() to organization().delete(), drop read-only IdP request fields [\#79](https://github.com/auth0/myorganization-java/pull/79) ([fern-api[bot]](https://github.com/apps/fern-api))
+    - `organizationDetails().delete()` moved to `organization().delete()` following the delete endpoint's move from the Beta API to the EA API. The request is unchanged (`DELETE` on the base URL)
+    - Removed read-only `id` and `accessLevel` fields from `IdpAdfsRequest`, `IdpGoogleAppsRequest`, `IdpOidcRequest`, `IdpOktaRequest`, `IdpPingFederateRequest`, `IdpSamlpRequest`, and `IdpWaadRequest`
+    - `CreateIdpProvisioningScimTokenRequestContent.getTokenLifetime()` now returns `OptionalNullable<Integer>` (was `Optional<Integer>`), so an explicit `null` can be sent
+    - `OrganizationClient` moved from `com.auth0.client.myorganization.organization` to `com.auth0.client.myorganization`; update explicit imports
+
 ## [2.0.1](https://github.com/auth0/myorganization-java/tree/2.0.1) (2026-12-07)
 [Full Changelog](https://github.com/auth0/myorganization-java/compare/2.0.0...2.0.1)
 
